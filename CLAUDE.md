@@ -78,7 +78,7 @@ feature (`src/shared.rs`, `src/macros.rs`).
 
 ## Feature flags & platform gating
 
-Default features: `elf, macho, pe, color, maps, disassembly`.
+Default CLI features: `elf, macho, pe, color, maps, disassembly`. The browser build omits `color`.
 - `disassembly` (iced-x86) powers fine-grained PE GS detection — `src/disassembly.rs`.
 - `color` pulls in `yansi` and (Linux only) `xattr` for setuid/filecaps
   highlighting.

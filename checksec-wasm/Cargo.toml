@@ -13,7 +13,14 @@ keywords = ["checksec", "binary", "security", "wasm", "webassembly"]
 crate-type = ["cdylib"]
 
 [dependencies]
-checksec = { path = "../checksec.rs" }
+# The browser consumes structured results and has no terminal.
+checksec = { path = "../checksec.rs", default-features = false, features = [
+  "elf",
+  "macho",
+  "pe",
+  "maps",
+  "disassembly",
+] }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_derive = "1.0.228"
 wasm-bindgen = "0.2.126"
