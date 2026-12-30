@@ -1,7 +1,5 @@
 //! Implements checksec for PE32/32+ binaries
 use crate::shared::Endianness;
-#[cfg(feature = "color")]
-use colored::Colorize;
 use goblin::pe::utils::find_offset;
 use goblin::pe::PE;
 use goblin::pe::{
@@ -12,6 +10,8 @@ use scroll::Pread;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::mem::size_of;
+#[cfg(feature = "color")]
+use yansi::Paint;
 
 #[cfg(feature = "disassembly")]
 use crate::disassembly::{function_has_ge, Bitness};

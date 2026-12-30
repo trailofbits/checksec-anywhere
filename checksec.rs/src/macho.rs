@@ -1,12 +1,12 @@
 //! Implements checksec for `MachO` binaries
 use crate::shared::{Endianness, Rpath, VecRpath};
-#[cfg(feature = "color")]
-use colored::Colorize;
 use goblin::mach::constants::cputype::get_arch_name_from_types;
 use goblin::mach::load_command::CommandVariant;
 use goblin::mach::MachO;
 use serde::{Deserialize, Serialize};
 use std::fmt;
+#[cfg(feature = "color")]
+use yansi::Paint;
 
 #[cfg(feature = "color")]
 use crate::colorize_bool;

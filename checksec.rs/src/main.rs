@@ -23,7 +23,7 @@ use itertools::Itertools;
 use memmap2::Mmap;
 use rayon::iter::ParallelBridge;
 use rayon::prelude::*;
-use serde_json::{json, to_string_pretty};
+use serde_json::json;
 use sysinfo::{ProcessRefreshKind, RefreshKind, System, UpdateKind};
 
 use std::collections::HashMap;
@@ -39,10 +39,9 @@ use std::sync::{Arc, Mutex};
 use std::{env, fmt, fs, process};
 
 #[cfg(feature = "color")]
-use colored::{ColoredString, Colorize};
+use yansi::{Paint, Painted};
 
-#[cfg(feature = "color")]
-use colored_json::to_colored_json_auto;
+mod pretty;
 
 mod binary;
 mod proc;
@@ -66,12 +65,12 @@ use checksec::shared::VecRpath;
 use checksec::{bold, underline};
 
 #[cfg(all(feature = "color", target_os = "windows"))]
-fn print_filename(file: &Path) -> ColoredString {
-    file.display().to_string().bright_blue()
+fn print_filename(file: &Path) -> Painted<String> {
+    Painted::new(file.display().to_string()).bright_blue()
 }
 
 #[cfg(all(feature = "color", not(target_os = "windows")))]
-fn print_filename(file: &Path) -> ColoredString {
+fn print_filename(file: &Path) -> Painted<String> {
     match std::fs::metadata(file) {
         Ok(md) => {
             #[cfg(target_os = "linux")]
@@ -87,16 +86,16 @@ fn print_filename(file: &Path) -> ColoredString {
 
             let mode = md.permissions().mode();
             if mode & 0o4000 == 0o4000 {
-                file.display().to_string().white().on_red()
+                Painted::new(file.display().to_string()).white().on_red()
             } else if mode & 0o2000 == 0o2000 {
-                file.display().to_string().black().on_yellow()
+                Painted::new(file.display().to_string()).black().on_yellow()
             } else if has_filecaps(file) {
-                file.display().to_string().black().on_blue()
+                Painted::new(file.display().to_string()).black().on_blue()
             } else {
-                file.display().to_string().bright_blue()
+                Painted::new(file.display().to_string()).bright_blue()
             }
         }
-        Err(_) => file.display().to_string().bright_blue(),
+        Err(_) => Painted::new(file.display().to_string()).bright_blue(),
     }
 }
 
@@ -110,22 +109,7 @@ fn print_binary_results(binaries: &[Binary], settings: &output::Settings) {
         output::Format::Json => {
             println!("{}", json!(binaries));
         }
-        output::Format::JsonPretty => {
-            #[cfg(feature = "color")]
-            if settings.color {
-                if let Ok(colored_json) =
-                    to_colored_json_auto(&json!(binaries))
-                {
-                    println!("{colored_json}");
-                }
-            } else if let Ok(json_str) = to_string_pretty(&json!(binaries)) {
-                println!("{json_str}");
-            }
-            #[cfg(not(feature = "color"))]
-            if let Ok(json_str) = to_string_pretty(&json!(binaries)) {
-                println!("{json_str}");
-            }
-        }
+        output::Format::JsonPretty => pretty::print(&json!(binaries)),
         output::Format::Text => {
             let mut first = true;
 
@@ -167,22 +151,7 @@ fn print_process_results(processes: &Processes, settings: &output::Settings) {
         output::Format::Json => {
             println!("{}", json!(processes));
         }
-        output::Format::JsonPretty => {
-            #[cfg(feature = "color")]
-            if settings.color {
-                if let Ok(colored_json) =
-                    to_colored_json_auto(&json!(processes))
-                {
-                    println!("{colored_json}");
-                }
-            } else if let Ok(json_str) = to_string_pretty(&json!(processes)) {
-                println!("{json_str}");
-            }
-            #[cfg(not(feature = "color"))]
-            if let Ok(json_str) = to_string_pretty(&json!(processes)) {
-                println!("{json_str}");
-            }
-        }
+        output::Format::JsonPretty => pretty::print(&json!(processes)),
         output::Format::Text => {
             let mut first = true;
 
