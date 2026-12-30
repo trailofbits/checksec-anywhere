@@ -1,6 +1,4 @@
 //! Implements checksec for ELF binaries
-#[cfg(feature = "color")]
-use colored::Colorize;
 #[cfg(target_os = "linux")]
 use either::Either;
 use goblin::elf::dynamic::{
@@ -17,6 +15,8 @@ use std::convert::TryFrom;
 use std::fmt;
 #[cfg(target_os = "linux")]
 use std::path::{Path, PathBuf};
+#[cfg(feature = "color")]
+use yansi::Paint;
 
 #[cfg(feature = "color")]
 use crate::colorize_bool;
@@ -287,7 +287,7 @@ impl CheckSecResults {
 
 impl fmt::Display for CheckSecResults {
     #[cfg(not(feature = "color"))]
-    /// Colorized human readable format output
+    /// Human-readable output without terminal styles
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
@@ -313,7 +313,7 @@ impl fmt::Display for CheckSecResults {
             self.seperate_code,
             self.rpath,
             self.runpath,
-            self.symbols,
+            self.symbol_count,
         )
     }
     #[cfg(feature = "color")]

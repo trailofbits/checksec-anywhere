@@ -1,7 +1,17 @@
 #[cfg(feature = "color")]
-use colored::control;
+use std::{
+    env,
+    io::{self, IsTerminal},
+};
+
 #[cfg(feature = "color")]
-use std::env;
+fn use_color(requested: bool, terminal: bool) -> bool {
+    if !requested || env::var_os("NO_COLOR").is_some() {
+        return false;
+    }
+    let forced = env::var_os("CLICOLOR_FORCE").is_some_and(|v| v != "0");
+    forced || (terminal && env::var_os("CLICOLOR").is_none_or(|v| v != "0"))
+}
 
 pub enum Format {
     Text,
@@ -26,14 +36,12 @@ impl Settings {
         maps: bool,
         libraries: bool,
     ) -> Self {
-        if color {
-            // honor NO_COLOR if it is set within the environment
-            if env::var("NO_COLOR").is_ok() {
-                return Self { color: false, format, maps, libraries };
-            }
+        let color = use_color(color, io::stdout().is_terminal());
+        yansi::whenever(if color {
+            yansi::Condition::DEFAULT
         } else {
-            control::set_override(false);
-        }
+            yansi::Condition::NEVER
+        });
         Self { color, format, maps, libraries }
     }
     #[must_use]

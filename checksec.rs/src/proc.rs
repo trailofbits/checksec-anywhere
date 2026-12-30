@@ -1,9 +1,3 @@
-#[cfg(all(
-    feature = "color",
-    feature = "maps",
-    not(target_os = "macos")
-))]
-use colored::Colorize;
 use serde::{Deserialize, Serialize};
 #[cfg(all(feature = "maps", not(target_os = "macos")))]
 use std::fmt;
@@ -14,6 +8,12 @@ use std::{fs, io::ErrorKind};
     any(target_os = "linux", target_os = "windows")
 ))]
 use std::{io::Error, path::PathBuf};
+#[cfg(all(
+    feature = "color",
+    feature = "maps",
+    not(target_os = "macos")
+))]
+use yansi::Paint;
 
 #[cfg(all(feature = "maps", target_os = "windows"))]
 use windows::Win32::{
@@ -268,10 +268,10 @@ impl fmt::Display for MapEntry {
                     self.region.start, self.region.end, self.flags
                 )
                 .red(),
-                match &self.pathname {
-                    Some(pathname) => pathname.display().to_string().red(),
-                    None => String::new().red(),
-                }
+                self.pathname
+                    .as_deref()
+                    .map_or_else(String::new, |p| p.display().to_string())
+                    .red()
             )
         } else {
             write!(
@@ -298,10 +298,10 @@ impl fmt::Display for MapEntry {
                     self.region.start, self.region.end, self.flags
                 )
                 .red(),
-                match &self.pathname {
-                    Some(pathname) => pathname.display().to_string().red(),
-                    None => "".to_string().red(),
-                },
+                self.pathname
+                    .as_deref()
+                    .map_or_else(String::new, |p| p.display().to_string())
+                    .red(),
                 format!("{}", self.etype).red()
             )
         } else {

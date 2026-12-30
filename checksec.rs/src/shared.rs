@@ -1,9 +1,9 @@
 //! Implements shared functionalities between elf/macho modules
-#[cfg(feature = "color")]
-use colored::Colorize;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::ops::Deref;
+#[cfg(feature = "color")]
+use yansi::Paint;
 
 /// Describe the endianness of the binary
 #[derive(Clone, Debug, Deserialize, Serialize, Eq, PartialEq)]
